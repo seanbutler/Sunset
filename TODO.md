@@ -28,6 +28,10 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
+## Interface
+
+- [ ] **Bug: HUD text grows in fullscreen.** The HUD scale is `round(outputHeight / 720)` in `src/main.cpp`, so text doubles (or more) when the window goes fullscreen on a large or high-DPI display. Keep it small: scale by the display's content scale (`SDL_GetWindowDisplayScale`) instead of the window height, or fix it at 1× (2× only on high-DPI screens where 1× is unreadable).
+
 ## Screensaver
 
 - [x] **Windows `.scr` target** (`sunset-saver.scr`): `/s` fullscreen, `/p` live preview, `/c` info box.
