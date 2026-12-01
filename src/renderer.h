@@ -35,6 +35,9 @@ private:
     void drawItems(Canvas& cv, const World& world);
     void drawInstance(Canvas& cv, const Instance& in, float z);
 
+    void drawInstanceSilhouette(Canvas& cv, const Instance& in, float z);
+    void drawInstanceLights(Canvas& cv, const Instance& in, float z);
+
     void fillWorld(Canvas& cv, const Vec3* pts, const Color* cols, int n);
     void fillWorldPolygon(Canvas& cv, const std::vector<Vec3>& pts, Color c);
     void strokeWorld(Canvas& cv, const std::vector<Vec3>& pts, float width, Color c);
