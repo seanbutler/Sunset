@@ -1,0 +1,49 @@
+// Street furniture.
+// Local axes for every prop: x points toward the road, y is up, z runs along the road.
+// Built-in names usable in expressions: side (-1 left, +1 right), offset, s.
+
+prop lamp_post
+  param h 7..8
+  stroke 0.18
+  line (0,0,0) (0,h,0)
+  stroke 0.11
+  curve (0,h-0.5,0) (0,h+0.35,0) (1.6,h+0.3,0)
+  stroke 0.3
+  line (1.35,h+0.27,0) (2.05,h+0.2,0)
+  maybe 0.93 light (1.75,h+0.05,0) radius 11 glow 1.6 color #ffb86b intensity 2.2 flicker 0.03
+
+prop telephone_pole
+  param h 8.5..9.5
+  stroke 0.28
+  line (0,0,0) (0,h+0.2,0)
+  stroke 0.15
+  line (-1.4,h-0.5,0) (1.4,h-0.5,0)
+  line (-1.0,h-1.4,0) (1.0,h-1.4,0)
+  stroke 0.07
+  line (-0.9,h-0.5,0) (0,h-1.25,0) (0.9,h-0.5,0)
+  stroke 0.12
+  line (-1.25,h-0.5,0) (-1.25,h-0.3,0)
+  line (1.25,h-0.5,0) (1.25,h-0.3,0)
+  line (-0.85,h-1.4,0) (-0.85,h-1.2,0)
+  line (0.85,h-1.4,0) (0.85,h-1.2,0)
+  anchor a (-1.25,h-0.3,0)
+  anchor b (1.25,h-0.3,0)
+  anchor c (-0.85,h-1.2,0)
+  anchor d (0.85,h-1.2,0)
+  maybe 0.25 box (-0.75,h-3.6,-0.35) (-0.15,h-2.6,0.35)    // transformer can
+
+prop road_sign
+  param h 2.2..2.8
+  stroke 0.08
+  line (0,0,-0.4) (0,h,-0.4)
+  line (0,0,0.4) (0,h,0.4)
+  poly (0,h-0.9,-0.6) (0,h-0.9,0.6) (0,h+0.3,0.6) (0,h+0.3,-0.6)
+
+prop fence
+  stroke 0.08
+  line (0,0,-6) (0,1.2,-6)
+  line (0,0,0) (0,1.2,0)
+  line (0,0,6) (0,1.2,6)
+  stroke 0.04
+  line (0,1.1,-6) (0,1.1,6)
+  line (0,0.6,-6) (0,0.6,6)

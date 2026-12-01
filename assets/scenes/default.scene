@@ -1,0 +1,45 @@
+// Sunset Drive: default scene. Edit while running; it hot-reloads on save.
+// Values like 14..22 are random ranges, re-rolled for every spawn.
+
+include "../props/street.prop"
+include "../props/buildings.prop"
+include "../props/nature.prop"
+include "../props/vehicles.prop"
+
+road width 7.4 lane 1.9 shoulder 3
+drive left                              // or: drive right
+speed 24                                // m/s
+// seed 1234                            // uncomment for the same road every run
+
+sky  #ff8a3d #f25c54 #8e3b74 #2a1846 #0a0716   // horizon -> zenith
+haze #2b1530
+sun  #ffd27a size 2.2
+
+zone town length 700..1100
+  spawn lamp_post      every 36..42   side both  offset 5.2
+  spawn house          every 13..28   side both  offset 14..22  chance 0.85
+  spawn apartment      every 50..120  side both  offset 32..80  chance 0.7
+  spawn telephone_pole every 45..50   side right offset 8       wires 1.1
+  spawn road_sign      every 150..300 side left  offset 5.5     chance 0.6
+  traffic car          every 90..250   dir oncoming speed 11..15
+  traffic car          every 300..700  dir ahead    speed 11..14
+
+zone outskirts length 600..900
+  spawn telephone_pole every 50..58   side left  offset 7.5     wires 1.4
+  spawn lamp_post      every 55..90   side right offset 5.2     chance 0.6
+  spawn warehouse      every 50..120  side both  offset 25..60  chance 0.6
+  spawn water_tower    every 400..700 side right offset 60..120 chance 0.5
+  spawn tree           every 20..60   side both  offset 9..40
+  traffic car          every 200..500  dir oncoming speed 16..22
+  traffic truck        every 600..1500 dir oncoming speed 15..19
+  traffic car          every 800..1500 dir ahead    speed 17..20
+
+zone open_road length 1200..2000
+  spawn telephone_pole every 55..65   side left  offset 8       wires 1.6
+  spawn tree           every 12..70   side both  offset 10..90  chance 0.7
+  spawn poplar         every 80..250  side both  offset 15..50  chance 0.5
+  spawn fence          every 12       side right offset 11
+  spawn house          every 150..400 side both  offset 40..140 chance 0.5
+  traffic car          every 350..900   dir oncoming speed 22..28
+  traffic truck        every 800..2000  dir oncoming speed 19..23
+  traffic truck        every 1500..3000 dir ahead    speed 18..21

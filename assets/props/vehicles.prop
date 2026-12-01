@@ -1,0 +1,39 @@
+// Vehicles, spawned by `traffic` rules. Their local frame differs from scenery:
+// x = the vehicle's right, y = up, z = its direction of travel.
+// Lights with `dir` only glow toward viewers in front of them, so headlights
+// face oncoming drivers and tail lights face the car behind.
+// A light with `glow 0` is invisible itself but lights the road: used for beam pools.
+
+prop car
+  param l 4.1..4.8
+  param w 1.75..1.85
+  param ch 1.35..1.5
+  box (-w/2,0.3,-l/2) (w/2,0.85,l/2)
+  // cabin: a sloped prism, windscreen raked back
+  poly (-w*0.46,0.85,-l/2+0.5) (-w*0.46,0.85,l/2-1.2) (-w*0.42,ch,l/2-2.0) (-w*0.42,ch,-l/2+1.0)
+  poly (w*0.46,0.85,-l/2+0.5) (w*0.46,0.85,l/2-1.2) (w*0.42,ch,l/2-2.0) (w*0.42,ch,-l/2+1.0)
+  poly (-w*0.46,0.85,l/2-1.2) (w*0.46,0.85,l/2-1.2) (w*0.42,ch,l/2-2.0) (-w*0.42,ch,l/2-2.0)
+  poly (-w*0.46,0.85,-l/2+0.5) (w*0.46,0.85,-l/2+0.5) (w*0.42,ch,-l/2+1.0) (-w*0.42,ch,-l/2+1.0)
+  poly (-w*0.42,ch,-l/2+1.0) (w*0.42,ch,-l/2+1.0) (w*0.42,ch,l/2-2.0) (-w*0.42,ch,l/2-2.0)
+  box (-w/2+0.05,0,l/2-1.25) (w/2-0.05,0.45,l/2-0.55)       // wheels
+  box (-w/2+0.05,0,-l/2+0.55) (w/2-0.05,0.45,-l/2+1.25)
+  light (-0.62,0.65,l/2+0.05) radius 0 glow 0.9 color #fff3dc intensity 3 dir (0,0,1)
+  light (0.62,0.65,l/2+0.05)  radius 0 glow 0.9 color #fff3dc intensity 3 dir (0,0,1)
+  light (-0.7,0.75,-l/2-0.05) radius 0 glow 0.35 color #ff2414 intensity 2.5 dir (0,0,-1)
+  light (0.7,0.75,-l/2-0.05)  radius 0 glow 0.35 color #ff2414 intensity 2.5 dir (0,0,-1)
+  light (0,0.3,10) radius 9 glow 0 color #fff0d0 intensity 1.1                 // beam pool
+
+prop truck
+  param l 7..9
+  box (-1.25,0.6,-l/2) (1.25,3.7,l/2-2.4)       // cargo box
+  box (-1.2,0.5,l/2-2.3) (1.2,2.8,l/2)          // cab
+  box (-1.15,0,-l/2+0.4) (1.15,0.65,l/2-0.4)    // chassis and wheels
+  light (-0.9,0.9,l/2+0.05) radius 0 glow 1.0 color #fff3dc intensity 3 dir (0,0,1)
+  light (0.9,0.9,l/2+0.05)  radius 0 glow 1.0 color #fff3dc intensity 3 dir (0,0,1)
+  light (-1.2,3.6,l/2-2.35) radius 0 glow 0.15 color #ffb030 intensity 2 dir (0,0,1)
+  light (1.2,3.6,l/2-2.35)  radius 0 glow 0.15 color #ffb030 intensity 2 dir (0,0,1)
+  light (-1.1,0.9,-l/2-0.05) radius 0 glow 0.4 color #ff2414 intensity 2.5 dir (0,0,-1)
+  light (1.1,0.9,-l/2-0.05)  radius 0 glow 0.4 color #ff2414 intensity 2.5 dir (0,0,-1)
+  light (-1.2,3.6,-l/2-0.05) radius 0 glow 0.15 color #ff2414 intensity 2 dir (0,0,-1)
+  light (1.2,3.6,-l/2-0.05)  radius 0 glow 0.15 color #ff2414 intensity 2 dir (0,0,-1)
+  light (0,0.3,11) radius 10 glow 0 color #fff0d0 intensity 1.2

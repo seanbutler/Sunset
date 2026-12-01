@@ -1,0 +1,22 @@
+# TODO
+
+## Landscape changes over time
+
+Right now zones run in a fixed order (town → outskirts → open road → town…), switch with a hard cut at the boundary, and stay uniform along their length. See `World::update` / `enterZone` in `src/world.cpp`.
+
+- [ ] **Blended zone transitions.** Add a `blend DIST` zone option. Across that overlap band, the outgoing zone's spawn chance ramps 1 → 0 while the incoming zone's ramps 0 → 1, so houses thin out as trees and fences take over.
+- [ ] **Shaping within a zone.** Add a built-in variable `t` (0 → 1 across the current zone) usable in any spawn or prop expression, e.g. `chance 1-t`, `offset 15+t*60`.
+- [ ] **Weighted zone sequence.** Replace the fixed loop with weighted transitions, e.g. `next outskirts 0.6 open_road 0.4`, so the route can skip zones or drop a village into open country.
+
+## Driving
+
+- [x] **Assisted steering.** The car can't leave the road and returns to its lane when you let go. It also does adaptive cruise, overtakes when the way is clear, and avoids head-on collisions.
+- [x] **Drive on left or right.** `drive left|right` scene keyword.
+- [x] **Traffic.** Oncoming and same-direction cars and trucks (`traffic` rule), with directional headlights, glare and tail lights.
+- [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
+- [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
+
+## Ideas mentioned earlier
+
+- [ ] Sky moving from dusk into night over time, with stars fading in.
+- [ ] Gentle camera sway.
