@@ -13,6 +13,7 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [x] **Assisted steering.** The car can't leave the road and returns to its lane when you let go. It also does adaptive cruise, overtakes when the way is clear, and avoids head-on collisions.
 - [x] **Drive on left or right.** `drive left|right` scene keyword.
 - [x] **Traffic.** Oncoming and same-direction cars and trucks (`traffic` rule), with directional headlights, glare and tail lights.
+- [ ] **Suspension.** Replace the old sine-wave "road bump" (now commented out in `main.cpp`, because it read as jitter on near road markings) with a spring-damper on the camera: about 1–2 Hz, lightly damped, kicked by random road bumps (scaled by speed), with slight body roll in corners and nose dip under braking.
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
