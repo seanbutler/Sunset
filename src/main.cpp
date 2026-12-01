@@ -376,10 +376,10 @@ int main(int argc, char* argv[]) {
 
         if (shotMode && time < shotAt) continue;  // fast-forward without drawing
 
-        // ---- render target (supersampled 2x, capped for very large displays)
+        // ---- render target (supersampled for small displays, native for large)
         int outW = 0, outH = 0;
         SDL_GetRenderOutputSize(renderer, &outW, &outH);
-        float ss = std::min(2.0f, 5120.0f / float(std::max(outW, 1)));
+        float ss = std::min(1.3f, 2560.0f / float(std::max(outW, 1)));
         int tw = std::max(1, int(float(outW) * ss)), th = std::max(1, int(float(outH) * ss));
         if (!target || tw != targetW || th != targetH) {
             if (target) SDL_DestroyTexture(target);

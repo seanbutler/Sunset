@@ -46,7 +46,7 @@ SceneRenderer::SceneRenderer() {
     }
 }
 
-float SceneRenderer::fog(float z) const { return 0.93f * clamp01(1.0f - std::exp(-std::max(z, 0.0f) / 650.0f)); }
+float SceneRenderer::fog(float z) const { return 0.93f * clamp01(1.0f - std::exp(-std::max(z, 0.0f) / 400.0f)); }
 
 Color SceneRenderer::silhouette(float z) const { return lerp(kBlack, scene_->haze, fog(z)); }
 

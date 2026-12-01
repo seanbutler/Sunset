@@ -80,7 +80,7 @@ struct SceneDef {
     // horizon -> zenith
     Color sky[5] = {hexColor(0xff8a3d), hexColor(0xf25c54), hexColor(0x8e3b74), hexColor(0x2a1846),
                     hexColor(0x0a0716)};
-    Color haze = hexColor(0x2b1530);
+    Color haze = hexColor(0x140811);
     Color sun = hexColor(0xffd27a);
     float sunSize = 2.0f;  // degrees, diameter
 

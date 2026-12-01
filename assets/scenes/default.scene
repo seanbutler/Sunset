@@ -12,7 +12,7 @@ speed 24                                // m/s
 // seed 1234                            // uncomment for the same road every run
 
 sky  #ff8a3d #f25c54 #8e3b74 #2a1846 #0a0716   // horizon -> zenith
-haze #2b1530
+haze #140811
 sun  #ffd27a size 2.2
 
 zone town length 700..1100
