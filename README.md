@@ -73,6 +73,8 @@ prop NAME
   curve P P P [P]             // quadratic or cubic bezier
   poly P P P ...              // filled planar polygon
   box P P                     // solid box from two corners
+  cylinder P P R [end R2] [sides N]
+                              // solid cylinder along P->P (end R2: cone or frustum; sides default 16)
   windows RATE [color C]      // lit window grid on the previous box
   light P [radius R] [glow G] [intensity I] [flicker F] [color C] [dir P]
                               // radius = pool of light on the road (0 = none)

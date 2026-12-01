@@ -139,6 +139,32 @@ void instantiate(const PropDef& def, const Frame& fr, EvalCtx& ctx, Instance& ou
             out.polys.push_back(std::move(p));
             break;
         }
+        case CmdKind::Cylinder: {  // also cones and frustums: a different end radius
+            Vec3 a = c.pts[0].eval(ctx), b = c.pts[1].eval(ctx);
+            float r0 = std::max(0.0f, c.args[0]->eval(ctx)), r1 = std::max(0.0f, c.args[1]->eval(ctx));
+            int n = std::clamp(int(c.args[2]->eval(ctx)), 3, 32);
+            Vec3 axis = b - a;
+            if (length(axis) < 1e-5f) break;
+            axis = normalize(axis);
+            Vec3 u = normalize(cross(axis, std::fabs(axis.y) < 0.9f ? Vec3{0, 1, 0} : Vec3{1, 0, 0}));
+            Vec3 v = cross(axis, u);
+            std::vector<Vec3> ring0, ring1;
+            for (int i = 0; i < n; ++i) {
+                float t = 2 * kPi * float(i) / float(n);
+                Vec3 d = u * std::cos(t) + v * std::sin(t);
+                ring0.push_back(fr.toWorld(a + d * r0));
+                ring1.push_back(fr.toWorld(b + d * r1));
+            }
+            for (int i = 0; i < n; ++i) {
+                int j = (i + 1) % n;
+                PolyInst side;
+                side.pts = {ring0[size_t(i)], ring0[size_t(j)], ring1[size_t(j)], ring1[size_t(i)]};
+                out.polys.push_back(std::move(side));
+            }
+            if (r0 > 0) out.polys.push_back(PolyInst{ring0});
+            if (r1 > 0) out.polys.push_back(PolyInst{ring1});
+            break;
+        }
         case CmdKind::Light: {
             LightInst L;
             L.pos = fr.toWorld(c.pts[0].eval(ctx));

@@ -34,7 +34,7 @@ struct PointExpr {
     }
 };
 
-enum class CmdKind { Param, Stroke, Line, Curve, Box, Windows, Poly, Light, Anchor };
+enum class CmdKind { Param, Stroke, Line, Curve, Box, Windows, Poly, Light, Anchor, Cylinder };
 
 struct PropCmd {
     CmdKind kind{};

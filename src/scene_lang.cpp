@@ -468,6 +468,17 @@ struct Loader {
         } else if (w == "poly") {
             c.kind = CmdKind::Poly;
             points(3, 100000);
+        } else if (w == "cylinder") {  // cylinder P P RADIUS [end RADIUS] [sides N]
+            c.kind = CmdKind::Cylinder;
+            c.pts = {p.point(), p.point()};
+            ExprP r = p.expr();
+            c.args = {r, r, numExpr(16)};
+            while (!p.done()) {
+                std::string k = p.word("'end' or 'sides'");
+                if (k == "end") c.args[1] = p.expr();
+                else if (k == "sides") c.args[2] = p.expr();
+                else p.fail("unknown cylinder option '" + k + "' (end, sides)");
+            }
         } else if (w == "windows") {
             c.kind = CmdKind::Windows;
             c.args = {p.expr()};

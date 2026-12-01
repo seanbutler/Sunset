@@ -15,8 +15,14 @@ prop car
   poly (-w*0.46,0.85,l/2-1.2) (w*0.46,0.85,l/2-1.2) (w*0.42,ch,l/2-2.0) (-w*0.42,ch,l/2-2.0)
   poly (-w*0.46,0.85,-l/2+0.5) (w*0.46,0.85,-l/2+0.5) (w*0.42,ch,-l/2+1.0) (-w*0.42,ch,-l/2+1.0)
   poly (-w*0.42,ch,-l/2+1.0) (w*0.42,ch,-l/2+1.0) (w*0.42,ch,l/2-2.0) (-w*0.42,ch,l/2-2.0)
-  box (-w/2+0.05,0,l/2-1.25) (w/2-0.05,0.45,l/2-0.55)       // wheels
-  box (-w/2+0.05,0,-l/2+0.55) (w/2-0.05,0.45,-l/2+1.25)
+  // wheels: x from the axle out to the tyre wall
+  param r 0.31..0.34
+  param wf l/2-0.9
+  param wr -l/2+0.85
+  cylinder (-w/2+0.26,r,wf) (-w/2+0.03,r,wf) r sides 14
+  cylinder (w/2-0.26,r,wf) (w/2-0.03,r,wf) r sides 14
+  cylinder (-w/2+0.26,r,wr) (-w/2+0.03,r,wr) r sides 14
+  cylinder (w/2-0.26,r,wr) (w/2-0.03,r,wr) r sides 14
   light (-0.62,0.65,l/2+0.05) radius 0 glow 0.9 color #fff3dc intensity 3 dir (0,0,1)
   light (0.62,0.65,l/2+0.05)  radius 0 glow 0.9 color #fff3dc intensity 3 dir (0,0,1)
   light (-0.7,0.75,-l/2-0.05) radius 0 glow 0.35 color #ff2414 intensity 2.5 dir (0,0,-1)
@@ -27,7 +33,18 @@ prop truck
   param l 7..9
   box (-1.25,0.6,-l/2) (1.25,3.7,l/2-2.4)       // cargo box
   box (-1.2,0.5,l/2-2.3) (1.2,2.8,l/2)          // cab
-  box (-1.15,0,-l/2+0.4) (1.15,0.65,l/2-0.4)    // chassis and wheels
+  box (-1.0,0.45,-l/2+0.4) (1.0,0.75,l/2-0.4)   // chassis
+  // wheels: one front axle, two rear axles
+  param r 0.5
+  param f l/2-1.2
+  param b1 -l/2+1.1
+  param b2 -l/2+2.2
+  cylinder (-0.75,r,f) (-1.18,r,f) r sides 16
+  cylinder (0.75,r,f) (1.18,r,f) r sides 16
+  cylinder (-0.75,r,b1) (-1.18,r,b1) r sides 16
+  cylinder (0.75,r,b1) (1.18,r,b1) r sides 16
+  cylinder (-0.75,r,b2) (-1.18,r,b2) r sides 16
+  cylinder (0.75,r,b2) (1.18,r,b2) r sides 16
   light (-0.9,0.9,l/2+0.05) radius 0 glow 1.0 color #fff3dc intensity 3 dir (0,0,1)
   light (0.9,0.9,l/2+0.05)  radius 0 glow 1.0 color #fff3dc intensity 3 dir (0,0,1)
   light (-1.2,3.6,l/2-2.35) radius 0 glow 0.15 color #ffb030 intensity 2 dir (0,0,1)
