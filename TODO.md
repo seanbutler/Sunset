@@ -80,6 +80,22 @@ Not for the app yet: ideas to collect and weigh. The aim is mise en scène that 
 11. **Borders and checkpoints.** A long fence running alongside the road, floodlights, a checkpoint gantry with a booth light, the road narrowing to one lane.
 12. **War / conflict at a distance.** Flashes on the horizon with no sound (the app is silent anyway). Searchlights. A convoy of trucks passing the other way with no lights.
 
+**Uncanny and escalating events** (a darker, more narrative layer)
+
+13. **Anomalous creatures (SCP-style).** Original designs, not copies of existing SCP entries. Glimpsed, never explained:
+   - a figure too tall and thin, standing still in a field, seen in several fields in a row, always at the same distance;
+   - something on all fours crossing the road far ahead, gone by the time the headlights reach it;
+   - a shape on a telephone pole crossbar that wasn't there on the last pole;
+   - a silhouette that turns its head as you pass.
+
+   The power is in repetition and wrongness of scale. Keep them rare and at the edge of the headlights.
+14. **Gunfire.** Seen, not heard (the app is silent): brief muzzle flashes from a treeline or a window, and short additive glows with flicker. Tracers in the sky (thin bright streaks with a slow arc). Pairs naturally with the inner-city theme (1) or the distant-conflict theme (12).
+15. **Drones.** Small blinking lights moving in formation, or one pacing the car. A swarm forming a shape against the sky. A drone that stops and hovers when you stop (if pause or slow is ever exposed as an input).
+16. **Military helicopter.** A low pass across the road, with rotor blur, a searchlight cone sweeping the ground and the road, and navigation lights. Twin-rotor (transport) or attack-helicopter silhouettes read very differently.
+17. **Crashing airliner.** A large silhouette crossing the sky too low, banking, with a fire glow on one engine, descending beyond the horizon. Then, after a delay, a glow and a rising smoke column ahead that the road is heading toward. The strongest image on the list, so handle with care: it can tip from unsettling into exploitative.
+
+These suggest a **narrative arc**: start ordinary, introduce one wrong thing, escalate slowly over the drive or the evening cycle, and possibly reset when the cycle returns to early evening, as if it never happened. This needs moving props in the sky (vehicles currently follow the road only), timed or scripted events (`event AT_TIME` or zone-triggered), and an intensity parameter so a theme can be dialled from barely-there to overt.
+
 **Other countries' versions** (driving side already switches): UK high streets with charity shops and bookmakers, a closed pit head; post-industrial European towns; Soviet-era blocks with most windows dark.
 
 **How it could be built later**
