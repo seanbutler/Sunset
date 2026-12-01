@@ -24,6 +24,11 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [ ] **Real settings dialog.** Speed, scene choice and drive side, saved to the registry or an ini file.
 - [ ] **Assets inside the exe.** Embed the default scene and props as resources, so the `.scr` also works when only the `.scr` is copied to System32.
 
+## Scenery
+
+- [ ] **Bare trees as one generated shape.** Today `tree` in `assets/props/nature.prop` is a set of separate strokes. Generate it instead with a semi-random L-system (a branching grammar with randomised angles, lengths and taper), and fill the result as a single silhouette mesh, so branches join smoothly at the forks. This probably needs a new prop command, e.g. `branch` or `lsystem AXIOM RULES depth N angle A..B`.
+- [ ] **Smoother tall trees.** The `poplar` (cypress-like) outline has too few points, and its corners show up close. Add more points, or build the outline from a curve (a fill along a bezier or spline outline) so it stays smooth at any distance.
+
 ## Ideas mentioned earlier
 
 - [ ] Sky moving from dusk into night over time, with stars fading in.
