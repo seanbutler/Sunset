@@ -55,6 +55,38 @@ Current state: the road grid's row spacing grows with distance (`src/renderer.cp
 - [ ] **Distant-prop LOD.** Props far away cost as much as near ones: drop small details (aerials, windows, thin strokes that are already alpha-faded to nothing) beyond a projected-size threshold.
 - [ ] **Supersampling budget.** 2× supersampling is applied to the whole frame. Consider lowering it adaptively on slow machines, or for the fullscreen screensaver on large displays.
 
+## Speculative: artistic relevance
+
+Not for the app yet: ideas to collect and weigh. The aim is mise en scène that hints at a wider situation, without stating it. Everything is a silhouette, so meaning has to come through **shape, light, rhythm and absence**. The colour accents in the palette (lamps, windows, vehicle lights, the sky) are the main tools. Subtlety matters: one hint every minute or so, ambiguous enough that the viewer finishes the thought.
+
+**American settings**
+
+1. **Inner-city violence.** Red and blue light pulsing on building faces just out of view, round a corner and never seen directly. A helicopter searchlight sweeping the rooftops. A side street taped off. A burnt-out car shell. Shop fronts with roller shutters down. A memorial of candles and flowers at the kerb (a cluster of small warm flickers at ground level).
+2. **Rural machinery decay.** Tractors and combines left in fields, their outlines broken or sagging. Grain silos with no lights. Farmhouses with no lit windows at all. Collapsed barns, with the roofline broken. A windmill (water pump) with a missing blade, turning unevenly.
+
+**Further themes**
+
+3. **Economic decline / hollowed-out towns.** Long runs of unlit shop fronts, "for sale / for lease" sign silhouettes, a dead motel sign with one letter still lit, a closed factory with a cold chimney. Contrast: a single 24-hour store or petrol station, brightly lit and empty.
+4. **Energy transition.** Oil pumpjacks nodding slowly in the fields, against wind turbines with blinking red tips at the horizon. Which one dominates could shift over the drive. The turbines' synchronised red blinking already suits the evening palette.
+5. **Climate.** A wildfire glow on one part of the horizon that doesn't match the sunset. Smoke thickening the haze. Dead, leafless trees in summer-shaped stands. A dry riverbed under a bridge.
+6. **Surveillance.** Cameras on lamp posts, more and more of them toward the town centre. Small red recording lights. A drone's light pacing the car overhead. Licence-plate readers on gantries.
+7. **Isolation and loneliness.** One lit window in a whole apartment block. One TV on a whole street (ties in with the evening cycle's TVs switching off). Only ever one other car on the road, always far ahead, never reached.
+8. **Homelessness and displacement.** Tents under an overpass, lit by a single lamp or a small fire. A shopping trolley silhouette. Vans and RVs parked in a long line with curtains drawn and a faint light inside.
+9. **Sprawl and car culture.** Endless repeating strip malls and car parks. A highway interchange that loops back on itself. The road as the only thing that is alive.
+10. **Nostalgia and loss.** An abandoned drive-in cinema with a blank screen. A diner with half its neon out. Roadside memorial crosses (distinct from the TV aerial bug!) at a bend.
+11. **Borders and checkpoints.** A long fence running alongside the road, floodlights, a checkpoint gantry with a booth light, the road narrowing to one lane.
+12. **War / conflict at a distance.** Flashes on the horizon with no sound (the app is silent anyway). Searchlights. A convoy of trucks passing the other way with no lights.
+
+**Other countries' versions** (driving side already switches): UK high streets with charity shops and bookmakers, a closed pit head; post-industrial European towns; Soviet-era blocks with most windows dark.
+
+**How it could be built later**
+
+- **Zones as chapters.** A weighted zone sequence (see Landscape) could tell a loose story across a drive.
+- **The evening cycle as time passing.** Things change as it gets later: TVs off, sirens on.
+- **Rare events.** `rare` spawn rules, once every few km, so a hint stays a hint.
+- **Light-only props.** Colour signals that tell the story with no visible geometry, such as the police lights or a fire glow.
+- **Theme files.** A scene preset per theme (`include "themes/rust_belt.scene"`) so the message can be chosen or left out.
+
 ## Ideas mentioned earlier
 
 - [ ] Gentle camera sway.
