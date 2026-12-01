@@ -40,7 +40,8 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
   - it's still dusky, but less orange and more purple;
   - the sun glow sinks and dims;
   - `haze` and the road ambient light shift with it;
-  - stars come out, getting brighter.
+  - stars come out, getting brighter;
+  - fewer TVs are on: the blue TV glows switch off one by one (each window gets a random switch-off point in the cycle, so they don't all go at once), and come back on as the evening cycles back. Other lit windows could thin out a little too.
 
   Drive it from a scene setting, e.g. `cycle MINUTES` plus a second `sky … / haze … / sun …` set for the late end, and interpolate between the two sets. This replaces the earlier "sky moving from dusk into night" idea.
 
