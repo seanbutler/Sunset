@@ -19,6 +19,14 @@ cmake --build build --config Release
 build/Release/sunset            # or: sunset path/to/other.scene
 ```
 
+### Packaging for testers
+
+```
+cmake --build build --config Release --target package
+```
+
+This produces `build/sunset-<version>-win64.zip`. It contains `sunset.exe`, `assets/`, this README and the screenshots, and is everything a tester needs. SDL3 and the C++ runtime are linked into the exe, so nothing else needs installing. The exe looks for `assets/` beside itself first. A development build has no such folder, so it falls back to the source tree, and edits there still hot-reload.
+
 Keys: **Left/Right** (or A/D) steer · **Up/Down** (or W/S) cruise speed · **Space** pause · **N** new road · **R** reload · **H** HUD · **F11** fullscreen · **Esc** quit.
 
 Command-line options: `--seed N` gives the same road every run. `--shot out.bmp SECONDS [--steer -1..1]` runs the simulation for that many seconds, saves the frame and exits. The screenshots above were made with `--seed 42 --shot`.

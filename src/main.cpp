@@ -118,10 +118,29 @@ struct Sim {
 
 uint32_t pickSeed(const SceneDef& s) { return s.hasSeed ? s.seed : std::random_device{}(); }
 
+// Prefer assets/ beside the executable (a packaged build); fall back to the
+// source tree so development builds hot-reload the files you are editing.
+std::string defaultScenePath() {
+    if (const char* base = SDL_GetBasePath()) {
+        std::error_code ec;
+        fs::path p = fs::path(base) / "assets" / "scenes" / "default.scene";
+        if (fs::exists(p, ec)) return p.string();
+    }
+    return std::string(SUNSET_ASSET_DIR) + "/scenes/default.scene";
+}
+
+// Startup errors go to the console and a message box, since a tester
+// double-clicking the exe may never see the console.
+int fatal(const std::string& msg) {
+    std::fprintf(stderr, "%s\n", msg.c_str());
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Sunset", msg.c_str(), nullptr);
+    return 1;
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    std::string scenePath = std::string(SUNSET_ASSET_DIR) + "/scenes/default.scene";
+    std::string scenePath = defaultScenePath();
     std::string shotPath;   // --shot FILE.bmp [SECONDS]: simulate, save one frame, exit
     float shotAt = 20.0f, shotSteer = 0.0f;
     uint32_t forcedSeed = 0;
@@ -142,24 +161,15 @@ int main(int argc, char* argv[]) {
 
     Sim sim;
     std::string err;
-    if (!loadScene(scenePath, sim.scene, err)) {
-        std::fprintf(stderr, "Scene error: %s\n", err.c_str());
-        return 1;
-    }
+    if (!loadScene(scenePath, sim.scene, err)) return fatal("Scene error: " + err);
     sim.speed = sim.scene.speed;
     sim.start(forcedSeed ? forcedSeed : pickSeed(sim.scene));
     FileTimes watched = snapshot(sim.scene.files);
 
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
-        return 1;
-    }
+    if (!SDL_Init(SDL_INIT_VIDEO)) return fatal(std::string("SDL_Init failed: ") + SDL_GetError());
     SDL_Window* window = SDL_CreateWindow("Sunset", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, nullptr) : nullptr;
-    if (!renderer) {
-        std::fprintf(stderr, "Window/renderer creation failed: %s\n", SDL_GetError());
-        return 1;
-    }
+    if (!renderer) return fatal(std::string("Window/renderer creation failed: ") + SDL_GetError());
     SDL_SetRenderVSync(renderer, 1);
 
     Canvas canvas(renderer);
