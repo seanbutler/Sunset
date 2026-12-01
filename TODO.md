@@ -31,6 +31,16 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [ ] **Improvement: bare trees as one generated shape.** Today `tree` in `assets/props/nature.prop` is a set of separate strokes. Generate it instead with a semi-random L-system (a branching grammar with randomised angles, lengths and taper), and fill the result as a single silhouette mesh, so branches join smoothly at the forks. This probably needs a new prop command, e.g. `branch` or `lsystem AXIOM RULES depth N angle A..B`.
 - [ ] **Improvement: smoother tall trees.** The `poplar` (cypress-like) outline has too few points, and its corners show up close. Add more points, or build the outline from a curve (a fill along a bezier or spline outline) so it stays smooth at any distance.
 
+## Optimisation
+
+Current state: the road grid's row spacing grows with distance (`src/renderer.cpp`, `drawRoad`: `clamp(0.35 + d*0.035, 0.35, 25)` m), and the solid edge lines share those rows. Everything else uses fixed counts, and the frame rate is fine so far.
+
+- [ ] **Screen-space adaptive curve subdivision.** Prop `curve`s are always 14 segments, baked into world space at spawn (`src/world.cpp`). Wires are always 18 segments, rebuilt every frame (`src/renderer.cpp`). Keep the control points on the instance and split each curve until a projected segment is a few pixels long, or its midpoint is within ~0.5 px of the chord. Near curves get smoother and far ones drop to 2–3 segments. This would also fix the faceted poplars (see Scenery) up close.
+- [ ] **Curvature-aware road rows.** Row spacing depends only on distance. Also tighten it where the road bends hard, so distant bends don't kink.
+- [ ] **Centre-line dash LOD.** Every dash out to 420 m is its own quad. Beyond some distance, merge dashes or fade them out earlier.
+- [ ] **Distant-prop LOD.** Props far away cost as much as near ones: drop small details (aerials, windows, thin strokes that are already alpha-faded to nothing) beyond a projected-size threshold.
+- [ ] **Supersampling budget.** 2× supersampling is applied to the whole frame. Consider lowering it adaptively on slow machines, or for the fullscreen screensaver on large displays.
+
 ## Ideas mentioned earlier
 
 - [ ] Sky moving from dusk into night over time, with stars fading in.
