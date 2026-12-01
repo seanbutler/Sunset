@@ -17,6 +17,13 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
   - **Body roll:** the car leans *outward* in a bend. Roll angle ≈ lateral acceleration (speed² × road curvature, plus the lateral velocity from steering) × about 1.5–2° per g, so about 1–3° in normal cornering. Feed it through the same spring-damper so it eases in and overshoots slightly. Needs a roll angle on the camera (`src/camera.h`, which currently always keeps world up as up).
   - **Driver's head counter-tilt:** drivers tilt their head *into* the curve, partly cancelling the body roll. Apply a counter-roll of about 50–80% of the body roll, a little delayed, so the net horizon tilt is small (under ~1°). Some outward roll reads as weight; full compensation reads as a steady gaze. Make the ratio tunable.
   - **Tangent-point gaze:** in bends, drivers look at the tangent point (the inside road edge where it turns out of view; Land & Lee 1994). The camera already aims 14 m ahead along the lane. On tighter bends, bias the aim toward the inside edge's tangent point.
+- [ ] **Feature: zone-based speed limits.** Today there's one scene `speed` (initial cruise) and per-`traffic` speeds; zones don't affect either.
+  - **Language:** `zone town length 900..1500 limit 13` (m/s; 13 ≈ 48 km/h, 13.4 = 30 mph; open road e.g. `limit 27` ≈ 97 km/h).
+  - **Our car:** cruise tracks the current zone's limit. It slows *before* a lower-limit zone (looking ahead to the boundary, as a driver sees the sign) and speeds up only once past a higher-limit sign. Up/Down becomes an offset from the limit; HUD e.g. `48 km/h (limit 48, +0)`.
+  - **Traffic:** speeds scale with the zone limit, so towns feel slower overall (adaptive cruise already handles slower cars ahead).
+  - **Signs:** auto-spawn a speed-limit sign prop at each zone boundary, both sides (for oncoming drivers too). A round sign on a post; the number needs text or digit shapes, which the language lacks, but a plain disc reads fine.
+  - **Screensaver:** gets the slow-through-town variation for free.
+  - Touches `scene_lang`, `world` and `main.cpp`; only the sign is new on the render side.
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
