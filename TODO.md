@@ -31,6 +31,19 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [ ] **Improvement: bare trees as one generated shape.** Today `tree` in `assets/props/nature.prop` is a set of separate strokes. Generate it instead with a semi-random L-system (a branching grammar with randomised angles, lengths and taper), and fill the result as a single silhouette mesh, so branches join smoothly at the forks. This probably needs a new prop command, e.g. `branch` or `lsystem AXIOM RULES depth N angle A..B`.
 - [ ] **Improvement: smoother tall trees.** The `poplar` (cypress-like) outline has too few points, and its corners show up close. Add more points, or build the outline from a curve (a fill along a bezier or spline outline) so it stays smooth at any distance.
 
+- [ ] **Bug: water towers are boxes.** `water_tower` in `assets/props/buildings.prop` should be a cylindrical tank with a conical roof, on its legs. This could be built from a many-sided `poly` fan or a new `cylinder` / `cone` prop command. See also the adaptive curve subdivision item under Optimisation, so the outline stays smooth up close.
+- [ ] **Feature: livelier TV glow.** The blue window flicker (TV light) is the same steady rhythm in every window. It can stay in sync across windows, but its rate and intensity should drift: slow, smooth wandering (a few seconds per swing) between calm and busy, like a programme getting louder and quieter. It could be a slowly varying noise term on the flicker `rate` and amplitude in `SceneRenderer::flicker`.
+
+## Time of evening
+
+- [ ] **Feature: evening cycle.** Over a few minutes, the whole scene fades to later in the evening and then cycles back. Later in the evening:
+  - it's still dusky, but less orange and more purple;
+  - the sun glow sinks and dims;
+  - `haze` and the road ambient light shift with it;
+  - stars come out, getting brighter.
+
+  Drive it from a scene setting, e.g. `cycle MINUTES` plus a second `sky … / haze … / sun …` set for the late end, and interpolate between the two sets. This replaces the earlier "sky moving from dusk into night" idea.
+
 ## Optimisation
 
 Current state: the road grid's row spacing grows with distance (`src/renderer.cpp`, `drawRoad`: `clamp(0.35 + d*0.035, 0.35, 25)` m), and the solid edge lines share those rows. Everything else uses fixed counts, and the frame rate is fine so far.
@@ -43,5 +56,4 @@ Current state: the road grid's row spacing grows with distance (`src/renderer.cp
 
 ## Ideas mentioned earlier
 
-- [ ] Sky moving from dusk into night over time, with stars fading in.
 - [ ] Gentle camera sway.
