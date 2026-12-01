@@ -24,6 +24,7 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
   - **Signs:** auto-spawn a speed-limit sign prop at each zone boundary, both sides (for oncoming drivers too). A round sign on a post; the number needs text or digit shapes, which the language lacks, but a plain disc reads fine.
   - **Screensaver:** gets the slow-through-town variation for free.
   - Touches `scene_lang`, `world` and `main.cpp`; only the sign is new on the render side.
+- [ ] **Bug: no shadows under vehicles.** The road under a car or truck is lit by street lamps (and our headlights) as if nothing were there, so vehicles look like they float. The road is lit per grid vertex (`SceneRenderer::lightAt` / `drawRoad`), with no occlusion. Cheapest fix: a dark contact-shadow quad under each vehicle, drawn after the road and before items, slightly larger than the footprint with soft edges (fades to transparent). Better: for each light, cast the vehicle's footprint box away from the lamp onto the road plane (a projected shadow polygon). Under an overhead lamp the shadow sits under the car; from a lamp to the side it stretches across the road. Our headlights would also shadow the road behind a car ahead.
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
