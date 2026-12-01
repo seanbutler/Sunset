@@ -39,6 +39,13 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 
 - [ ] **Bug: TV aerials look like crosses, and their parts are chosen independently.** In `house` (`assets/props/buildings.prop`), the mast and the crossbar each have their own `maybe 0.4`, so a house can get a bare mast, or a crossbar floating with no mast. Pick the aerial as one 40% chance. Draw it as a mast, a boom along the roof line, and 4–5 crossbars that get shorter toward the front, so it reads as a TV aerial. This needs either a way to group commands under one `maybe` (e.g. `maybe P { ... }`) or a separate `aerial` prop.
 
+- [ ] **Tweak: fewer dead street lamps.** `lamp_post` in `assets/props/street.prop` has `maybe 0.93 light`, so about 7% of lamps are out. Reduce it slightly, e.g. `maybe 0.96` (about 4%).
+- [ ] **Feature: faulty, flickering street lamps.** A very small chance per lamp (e.g. 1–2%) that it's visibly faulty. It should look like a failing sodium lamp, not the current faint 3% shimmer:
+  - irregular stutter: on, off, quick double-blink, then long steady stretches between bursts;
+  - a dim pink-orange restrike glow before it reaches full brightness;
+  - the road light pool flickers in sync with the glow.
+
+  Needs per-light flicker *style* (e.g. `flicker 0.03` stays the gentle shimmer; add `faulty` or `flicker 1 style fault`), with a random-burst pattern from per-light noise in `SceneRenderer::flicker`.
 - [ ] **Improvement: bare trees as one generated shape.** Today `tree` in `assets/props/nature.prop` is a set of separate strokes. Generate it instead with a semi-random L-system (a branching grammar with randomised angles, lengths and taper), and fill the result as a single silhouette mesh, so branches join smoothly at the forks. This probably needs a new prop command, e.g. `branch` or `lsystem AXIOM RULES depth N angle A..B`.
 - [ ] **Improvement: smoother tall trees.** The `poplar` (cypress-like) outline has too few points, and its corners show up close. Add more points, or build the outline from a curve (a fill along a bezier or spline outline) so it stays smooth at any distance.
 
