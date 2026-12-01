@@ -26,6 +26,8 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 
 ## Scenery
 
+- [ ] **Bug: TV aerials look like crosses, and their parts are chosen independently.** In `house` (`assets/props/buildings.prop`), the mast and the crossbar each have their own `maybe 0.4`, so a house can get a bare mast, or a crossbar floating with no mast. Pick the aerial as one 40% chance. Draw it as a mast, a boom along the roof line, and 4–5 crossbars that get shorter toward the front, so it reads as a TV aerial. This needs either a way to group commands under one `maybe` (e.g. `maybe P { ... }`) or a separate `aerial` prop.
+
 - [ ] **Bare trees as one generated shape.** Today `tree` in `assets/props/nature.prop` is a set of separate strokes. Generate it instead with a semi-random L-system (a branching grammar with randomised angles, lengths and taper), and fill the result as a single silhouette mesh, so branches join smoothly at the forks. This probably needs a new prop command, e.g. `branch` or `lsystem AXIOM RULES depth N angle A..B`.
 - [ ] **Smoother tall trees.** The `poplar` (cypress-like) outline has too few points, and its corners show up close. Add more points, or build the outline from a curve (a fill along a bezier or spline outline) so it stays smooth at any distance.
 
