@@ -14,6 +14,9 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [x] **Drive on left or right.** `drive left|right` scene keyword.
 - [x] **Traffic.** Oncoming and same-direction cars and trucks (`traffic` rule), with directional headlights, glare and tail lights.
 - [ ] **Suspension.** Replace the old sine-wave "road bump" (now commented out in `main.cpp`, because it read as jitter on near road markings) with a spring-damper on the camera: about 1–2 Hz, lightly damped, kicked by random road bumps (scaled by speed), with slight body roll in corners and nose dip under braking.
+  - **Body roll:** the car leans *outward* in a bend. Roll angle ≈ lateral acceleration (speed² × road curvature, plus the lateral velocity from steering) × about 1.5–2° per g, so about 1–3° in normal cornering. Feed it through the same spring-damper so it eases in and overshoots slightly. Needs a roll angle on the camera (`src/camera.h`, which currently always keeps world up as up).
+  - **Driver's head counter-tilt:** drivers tilt their head *into* the curve, partly cancelling the body roll. Apply a counter-roll of about 50–80% of the body roll, a little delayed, so the net horizon tilt is small (under ~1°). Some outward roll reads as weight; full compensation reads as a steady gaze. Make the ratio tunable.
+  - **Tangent-point gaze:** in bends, drivers look at the tangent point (the inside road edge where it turns out of view; Land & Lee 1994). The camera already aims 14 m ahead along the lane. On tighter bends, bias the aim toward the inside edge's tangent point.
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
