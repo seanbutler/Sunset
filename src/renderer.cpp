@@ -10,6 +10,51 @@ const Color kBlack{0.006f, 0.004f, 0.009f, 1};
 const Color kHeadlight{1.0f, 0.93f, 0.8f, 1};
 const Color kAmbient{0.22f, 0.13f, 0.24f, 1};
 
+// ---- Fog and atmosphere
+constexpr float kFogMaxOpacity = 0.93f;
+constexpr float kFogDistance = 400.0f;  // distance at which fog reaches full opacity
+
+// ---- Sun and sky
+constexpr float kSunElevation = 0.004f;  // sun elevation angle (radians)
+constexpr float kSkyGlowNear = 0.9f;     // close sun glow intensity
+constexpr float kSkyGlowNearSpread = 0.004f;  // close sun glow spread
+constexpr float kSkyGlowFar = 0.35f;     // distant sun glow intensity
+constexpr float kSkyGlowFarSpread = 0.35f;   // distant sun glow spread
+
+// ---- Headlights
+constexpr float kHeadlightSpreadBase = 0.9f;   // base spread at car
+constexpr float kHeadlightSpreadRate = 0.28f;  // spread per unit distance
+constexpr float kHeadlightFalloffDist = 18.0f; // falloff distance
+constexpr float kHeadlightSmoothStart = 0.0f;
+constexpr float kHeadlightSmoothEnd = 4.0f;
+constexpr float kHeadlightIntensity = 2.0f;
+
+// ---- Street lights
+constexpr float kStreetLightSearchRadius = 12.0f;
+
+// ---- Windows and lights
+constexpr float kTVFlickerMin = 0.6f;
+constexpr float kTVFlickerMax = 0.4f;
+constexpr float kTVFlickerFreq1 = 9.0f;
+constexpr float kTVFlickerFreq2 = 2.3f;
+constexpr float kWindowFogBlend = 0.6f;
+
+// ---- Instance lights (glows)
+constexpr float kLightDistanceFalloff = 2500.0f;
+constexpr float kLightFacingMin = -0.15f;
+constexpr float kLightFacingMax = 0.6f;
+constexpr float kLightIntensityThreshold = 0.01f;
+constexpr float kLightRadiusMin = 6.0f;
+constexpr float kLightRadiusScale = 1.6f;
+constexpr float kLightHaloScale = 3.5f;
+constexpr float kLightHaloIntensity = 0.06f;
+constexpr float kLightHaloMax = 0.3f;
+constexpr float kLightGlowIntensity = 0.4f;
+constexpr float kLightGlowMax = 1.0f;
+constexpr float kLightHighlightScale = 0.12f;
+constexpr float kLightHighlightMin = 2.2f;
+constexpr float kLightHighlightIntensity = 0.5f;
+
 // Sutherland-Hodgman against the near plane, in view space.
 int clipNear(const Vec3* in, const Color* cin, int n, float nz, Vec3* out, Color* cout) {
     int m = 0;
@@ -46,7 +91,7 @@ SceneRenderer::SceneRenderer() {
     }
 }
 
-float SceneRenderer::fog(float z) const { return 0.93f * clamp01(1.0f - std::exp(-std::max(z, 0.0f) / 400.0f)); }
+float SceneRenderer::fog(float z) const { return kFogMaxOpacity * clamp01(1.0f - std::exp(-std::max(z, 0.0f) / kFogDistance)); }
 
 Color SceneRenderer::silhouette(float z) const { return lerp(kBlack, scene_->haze, fog(z)); }
 
@@ -57,8 +102,7 @@ float SceneRenderer::flicker(const LightInst& L) const {
 }
 
 Vec3 SceneRenderer::sunDir() const {
-    const float el = 0.004f;
-    return {std::sin(sunAz_) * std::cos(el), std::sin(el), std::cos(sunAz_) * std::cos(el)};
+    return {std::sin(sunAz_) * std::cos(kSunElevation), std::sin(kSunElevation), std::cos(sunAz_) * std::cos(kSunElevation)};
 }
 
 Color SceneRenderer::skyColor(Vec3 dir) const {
@@ -74,7 +118,7 @@ Color SceneRenderer::skyColor(Vec3 dir) const {
         }
     }
     float a = std::acos(std::clamp(dot(dir, sunDir()), -1.0f, 1.0f));
-    float glow = 0.9f * std::exp(-a * a / 0.004f) + 0.35f * std::exp(-a / 0.35f) * (1.0f - smoothstep(0.0f, 0.5f, e));
+    float glow = kSkyGlowNear * std::exp(-a * a / kSkyGlowNearSpread) + kSkyGlowFar * std::exp(-a / kSkyGlowFarSpread) * (1.0f - smoothstep(0.0f, 0.5f, e));
     return base + scene_->sun * glow;
 }
 
@@ -84,15 +128,15 @@ Color SceneRenderer::lightAt(Vec3 p) const {
     Vec3 d = p - drive_->headPos;
     float along = dot(d, drive_->carFwd), lat = dot(d, drive_->carRight);
     if (along > 0) {
-        float spread = 0.9f + along * 0.28f;
-        float f = std::exp(-(lat * lat) / (spread * spread)) / (1.0f + (along / 18.0f) * (along / 18.0f)) *
-                  smoothstep(0.0f, 4.0f, along);
-        E = E + kHeadlight * (2.0f * f);
+        float spread = kHeadlightSpreadBase + along * kHeadlightSpreadRate;
+        float f = std::exp(-(lat * lat) / (spread * spread)) / (1.0f + (along / kHeadlightFalloffDist) * (along / kHeadlightFalloffDist)) *
+                  smoothstep(kHeadlightSmoothStart, kHeadlightSmoothEnd, along);
+        E = E + kHeadlight * (kHeadlightIntensity * f);
     }
     for (const ActiveLight& L : lights_) {
         float dx = p.x - L.pos.x, dz = p.z - L.pos.z;
         float q = (dx * dx + dz * dz) * L.invR2;
-        if (q < 12.0f) E = E + L.color * std::exp(-q);
+        if (q < kStreetLightSearchRadius) E = E + L.color * std::exp(-q);
     }
     return E;
 }
@@ -363,6 +407,11 @@ void SceneRenderer::drawItems(Canvas& cv, const World& world) {
 }
 
 void SceneRenderer::drawInstance(Canvas& cv, const Instance& in, float z) {
+    drawInstanceSilhouette(cv, in, z);
+    drawInstanceLights(cv, in, z);
+}
+
+void SceneRenderer::drawInstanceSilhouette(Canvas& cv, const Instance& in, float z) {
     const Camera& c = *cam_;
     Color sil = silhouette(z);
     float t = drive_->time;
@@ -373,8 +422,8 @@ void SceneRenderer::drawInstance(Canvas& cv, const Instance& in, float z) {
             fillWorld(cv, f.q, k, 4);
             for (const WindowInst& w : f.windows) {
                 Color wc = w.color;
-                if (w.tv) wc = wc * (0.6f + 0.4f * std::sin(t * 9.0f + w.phase) * std::sin(t * 2.3f + w.phase));
-                wc = lerp(wc, scene_->haze, fog(z) * 0.6f);
+                if (w.tv) wc = wc * (kTVFlickerMin + kTVFlickerMax * std::sin(t * kTVFlickerFreq1 + w.phase) * std::sin(t * kTVFlickerFreq2 + w.phase));
+                wc = lerp(wc, scene_->haze, fog(z) * kWindowFogBlend);
                 Color wk[4] = {wc, wc, wc, wc};
                 fillWorld(cv, w.q, wk, 4);
             }
@@ -382,23 +431,26 @@ void SceneRenderer::drawInstance(Canvas& cv, const Instance& in, float z) {
     }
     for (const PolyInst& p : in.polys) fillWorldPolygon(cv, p.pts, sil);
     for (const StrokeInst& s : in.strokes) strokeWorld(cv, s.pts, s.width, sil);
+}
 
+void SceneRenderer::drawInstanceLights(Canvas& cv, const Instance& in, float z) {
     if (in.lights.empty()) return;
+    const Camera& c = *cam_;
     cv.setBlend(SDL_BLENDMODE_ADD);
     for (const LightInst& L : in.lights) {
         if (L.glow <= 0) continue;  // road-light only
         Vec3 v = c.toView(L.pos);
         if (v.z < 0.5f) continue;
         Vec2 p = c.project(v);
-        float I = flicker(L) * std::exp(-v.z / 2500.0f);
+        float I = flicker(L) * std::exp(-v.z / kLightDistanceFalloff);
         float facing = 1.0f;
-        if (L.directional) facing = smoothstep(-0.15f, 0.6f, dot(L.dir, normalize(c.pos - L.pos)));
+        if (L.directional) facing = smoothstep(kLightFacingMin, kLightFacingMax, dot(L.dir, normalize(c.pos - L.pos)));
         I *= facing;
-        if (I <= 0.01f) continue;
-        float R = std::max(L.glow * 1.6f * c.focal / v.z, 6.0f);
-        if (L.directional) cv.glow(p, R * 3.5f, L.color * std::min(0.3f, 0.06f * I));  // glare halo
-        cv.glow(p, R, L.color * std::min(1.0f, 0.4f * I));
-        cv.glow(p, std::max(R * 0.12f, 2.2f), Color{1, 0.95f, 0.85f, 1} * std::min(1.0f, 0.5f * I));
+        if (I <= kLightIntensityThreshold) continue;
+        float R = std::max(L.glow * kLightRadiusScale * c.focal / v.z, kLightRadiusMin);
+        if (L.directional) cv.glow(p, R * kLightHaloScale, L.color * std::min(kLightHaloMax, kLightHaloIntensity * I));  // glare halo
+        cv.glow(p, R, L.color * std::min(kLightGlowMax, kLightGlowIntensity * I));
+        cv.glow(p, std::max(R * kLightHighlightScale, kLightHighlightMin), Color{1, 0.95f, 0.85f, 1} * std::min(kLightGlowMax, kLightHighlightIntensity * I));
     }
     cv.setBlend(SDL_BLENDMODE_BLEND);
 }

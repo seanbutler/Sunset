@@ -363,10 +363,7 @@ int main(int argc, char* argv[]) {
             cs = sim.road.at(sim.carS);
         }
         const float lane = sim.lateral;
-        // Disabled: distance-based sine bob read as jitter on near road markings.
-        // To be replaced by a spring-damper suspension (see TODO.md).
-        // float bump = 0.012f * std::sin(sim.carS * 1.3f) + 0.007f * std::sin(sim.carS * 3.7f + 1.0f);
-        const float bump = 0.0f;
+        const float bump = 0.0f;  // suspension disabled; see TODO.md
         Vec3 eye = cs.pos + cs.right * lane + Vec3{0, kEyeHeight + bump, 0};
         RoadSample ahead = sim.road.at(sim.carS + 14.0f);
         float lookLat = lane + sim.latVel * (14.0f / std::max(sim.curSpeed, 3.0f));  // turn into the steer
