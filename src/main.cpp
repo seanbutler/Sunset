@@ -17,6 +17,12 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 namespace fs = std::filesystem;
 
 namespace {
@@ -137,6 +143,42 @@ int fatal(const std::string& msg) {
     return 1;
 }
 
+// App: the normal window. Saver/Preview/Config: the Windows screensaver
+// protocol (/s fullscreen, /p HWND draw inside the settings dialog's little
+// monitor, /c configure).
+enum class Mode { App, Saver, Preview, Config };
+
+// Matches "/s", "-S", "/p:1234" etc. Returns the letter (lower case) or 0.
+char saverSwitch(const std::string& a) {
+    if (a.size() < 2 || (a[0] != '/' && a[0] != '-')) return 0;
+    char c = char(std::tolower((unsigned char)a[1]));
+    if (c != 's' && c != 'p' && c != 'c') return 0;
+    if (a.size() > 2 && a[2] != ':') return 0;
+    return c;
+}
+
+#ifdef _WIN32
+// Our own child window inside the preview HWND (which belongs to another
+// process, so we can't hand it to SDL directly).
+SDL_Window* createPreviewWindow(HWND parent) {
+    RECT rc{};
+    if (!IsWindow(parent) || !GetClientRect(parent, &rc)) return nullptr;
+    WNDCLASSW wc{};
+    wc.lpfnWndProc = DefWindowProcW;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.lpszClassName = L"SunsetPreview";  // no background brush: we paint every pixel
+    RegisterClassW(&wc);
+    HWND child = CreateWindowExW(0, wc.lpszClassName, L"", WS_CHILD | WS_VISIBLE | WS_DISABLED, 0, 0, rc.right,
+                                 rc.bottom, parent, nullptr, wc.hInstance, nullptr);
+    if (!child) return nullptr;
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, child);
+    SDL_Window* w = SDL_CreateWindowWithProperties(props);
+    SDL_DestroyProperties(props);
+    return w;
+}
+#endif
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -144,9 +186,23 @@ int main(int argc, char* argv[]) {
     std::string shotPath;   // --shot FILE.bmp [SECONDS]: simulate, save one frame, exit
     float shotAt = 20.0f, shotSteer = 0.0f;
     uint32_t forcedSeed = 0;
+#ifdef SUNSET_SCREENSAVER
+    Mode mode = Mode::Config;  // Windows runs a .scr with no arguments to configure it
+#else
+    Mode mode = Mode::App;
+#endif
+    uintptr_t previewHandle = 0;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
-        if (a == "--shot" && i + 1 < argc) {
+        if (char sw = saverSwitch(a)) {
+            mode = sw == 's' ? Mode::Saver : sw == 'p' ? Mode::Preview : Mode::Config;
+            if (sw == 'p') {
+                const char* h = a.size() > 3 ? a.c_str() + 3 : (i + 1 < argc ? argv[++i] : "0");
+                previewHandle = uintptr_t(std::strtoull(h, nullptr, 10));
+            } else if (sw == 'c' && a.size() <= 2 && i + 1 < argc && std::isdigit((unsigned char)argv[i + 1][0])) {
+                ++i;  // "/c HWND": owner window for the dialog; unused
+            }
+        } else if (a == "--shot" && i + 1 < argc) {
             shotPath = argv[++i];
             if (i + 1 < argc && std::isdigit((unsigned char)argv[i + 1][0])) shotAt = float(std::atof(argv[++i]));
         } else if (a == "--seed" && i + 1 < argc) {
@@ -158,6 +214,17 @@ int main(int argc, char* argv[]) {
         }
     }
     const bool shotMode = !shotPath.empty();
+    const bool saver = mode == Mode::Saver, preview = mode == Mode::Preview;
+
+    if (mode == Mode::Config) {
+        std::string msg = "Sunset screensaver\n\nThere are no settings yet. The drive is described by:\n" + scenePath +
+                          "\n\nEdit that file (and the props it includes) to change it.";
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Sunset", msg.c_str(), nullptr);
+        return 0;
+    }
+#ifndef _WIN32
+    if (preview) return 0;  // the preview protocol is Windows-only
+#endif
 
     Sim sim;
     std::string err;
@@ -167,8 +234,23 @@ int main(int argc, char* argv[]) {
     FileTimes watched = snapshot(sim.scene.files);
 
     if (!SDL_Init(SDL_INIT_VIDEO)) return fatal(std::string("SDL_Init failed: ") + SDL_GetError());
-    SDL_Window* window = SDL_CreateWindow("Sunset", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
-    SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, nullptr) : nullptr;
+    SDL_Window* window = nullptr;
+    if (preview) {
+#ifdef _WIN32
+        window = createPreviewWindow(reinterpret_cast<HWND>(previewHandle));
+        if (!window) return 0;  // nothing to draw into; fail quietly, the dialog just stays blank
+#endif
+    } else if (saver) {
+        SDL_Rect r{0, 0, 1280, 720};
+        SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &r);
+        window = SDL_CreateWindow("Sunset", r.w, r.h, SDL_WINDOW_FULLSCREEN | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+        SDL_HideCursor();
+    } else {
+        window = SDL_CreateWindow("Sunset", 1280, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    }
+    // GPU swap chains are unreliable in a child of another process's window; the
+    // preview is tiny, so draw it in software.
+    SDL_Renderer* renderer = window ? SDL_CreateRenderer(window, preview ? SDL_SOFTWARE_RENDERER : nullptr) : nullptr;
     if (!renderer) return fatal(std::string("Window/renderer creation failed: ") + SDL_GetError());
     SDL_SetRenderVSync(renderer, 1);
 
@@ -178,15 +260,24 @@ int main(int argc, char* argv[]) {
     SDL_Texture* target = nullptr;
     int targetW = 0, targetH = 0;
 
-    bool running = true, paused = false, hud = true, fullscreen = false;
+    const bool interactive = !saver && !preview;
+    bool running = true, paused = false, hud = interactive, fullscreen = false;
     std::string status;
     float statusTime = 0, reloadCheck = 0, time = 0, fps = 60;
+    float startMouseX = 0, startMouseY = 0;
     uint64_t prev = SDL_GetPerformanceCounter();
 
     while (running) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             if (e.type == SDL_EVENT_QUIT) running = false;
+            if (saver) {  // any key or click ends the screensaver (mouse movement: see below)
+                if (e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+                    e.type == SDL_EVENT_MOUSE_WHEEL)
+                    running = false;
+                continue;
+            }
+            if (!interactive) continue;
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
                 switch (e.key.key) {
                 case SDLK_ESCAPE: running = false; break;
@@ -202,6 +293,17 @@ int main(int argc, char* argv[]) {
                 }
             }
         }
+#ifdef _WIN32
+        if (preview && !IsWindow(reinterpret_cast<HWND>(previewHandle))) running = false;  // dialog closed
+#endif
+        // Mouse movement ends the screensaver. Poll the global cursor rather than
+        // using motion events: the first event's xrel is measured from (0,0).
+        if (saver) {
+            float mx = 0, my = 0;
+            SDL_GetGlobalMouseState(&mx, &my);
+            if (time < 0.5f) { startMouseX = mx; startMouseY = my; }
+            else if (std::fabs(mx - startMouseX) + std::fabs(my - startMouseY) > 12) running = false;
+        }
         const bool* keys = SDL_GetKeyboardState(nullptr);
 
         uint64_t now = SDL_GetPerformanceCounter();
@@ -212,16 +314,18 @@ int main(int argc, char* argv[]) {
         time += dt;
         statusTime -= dt;
 
-        if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) sim.speed = std::min(sim.speed + 15.0f * dt, 70.0f);
-        if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) sim.speed = std::max(sim.speed - 15.0f * dt, 0.0f);
         float steer = 0;
-        if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]) steer -= 1;
-        if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) steer += 1;
+        if (interactive) {
+            if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) sim.speed = std::min(sim.speed + 15.0f * dt, 70.0f);
+            if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) sim.speed = std::max(sim.speed - 15.0f * dt, 0.0f);
+            if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]) steer -= 1;
+            if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) steer += 1;
+        }
         if (shotMode) steer = shotSteer;
 
         // Hot reload: poll scene files twice a second (or on R).
         reloadCheck -= dt;
-        if (reloadCheck <= 0) {
+        if (interactive && reloadCheck <= 0) {
             reloadCheck = 0.5f;
             if (watched.empty() || changed(watched)) {
                 SceneDef next;

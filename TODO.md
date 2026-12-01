@@ -17,6 +17,13 @@ Right now zones run in a fixed order (town → outskirts → open road → town�
 - [ ] **Throttle and brake feel.** Up/Down currently set the cruise speed; consider direct accelerate/brake with inertia.
 - [ ] **Traffic polish.** Light traffic silhouettes with our headlights, add indicators and brake lights, and have oncoming cars dip their beams.
 
+## Screensaver
+
+- [x] **Windows `.scr` target** (`sunset-saver.scr`): `/s` fullscreen, `/p` live preview, `/c` info box.
+- [ ] **Multiple monitors.** Only the primary display shows the drive; blank the others or give each its own view.
+- [ ] **Real settings dialog.** Speed, scene choice and drive side, saved to the registry or an ini file.
+- [ ] **Assets inside the exe.** Embed the default scene and props as resources, so the `.scr` also works when only the `.scr` is copied to System32.
+
 ## Ideas mentioned earlier
 
 - [ ] Sky moving from dusk into night over time, with stars fading in.

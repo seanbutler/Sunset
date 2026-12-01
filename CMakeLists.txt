@@ -22,29 +22,49 @@ if(NOT SDL3_FOUND)
     FetchContent_MakeAvailable(SDL3)
 endif()
 
-add_executable(sunset
-    src/main.cpp
+# Everything except main.cpp, shared by the app and the screensaver.
+add_library(sunset_core STATIC
     src/canvas.cpp
     src/road.cpp
     src/scene_lang.cpp
     src/world.cpp
     src/renderer.cpp)
+target_link_libraries(sunset_core PUBLIC SDL3::SDL3)
 
-target_link_libraries(sunset PRIVATE SDL3::SDL3)
+add_executable(sunset src/main.cpp)
+set(SUNSET_TARGETS sunset_core sunset)
 
-# Development fallback: when there is no assets/ folder beside the exe, scene
-# files are read straight from the source tree, so edits hot-reload while running.
-target_compile_definitions(sunset PRIVATE SUNSET_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
+# Windows screensaver: the same program as a GUI-subsystem .scr that speaks the
+# /s /p /c protocol. Named differently so its .pdb/.ilk don't clash with sunset's.
+if(WIN32)
+    add_executable(sunset_scr WIN32 src/main.cpp src/saver.rc)
+    set_target_properties(sunset_scr PROPERTIES OUTPUT_NAME sunset-saver SUFFIX .scr)
+    target_compile_definitions(sunset_scr PRIVATE SUNSET_SCREENSAVER=1)
+    list(APPEND SUNSET_TARGETS sunset_scr)
+endif()
 
+foreach(t ${SUNSET_TARGETS})
+    if(NOT t STREQUAL sunset_core)
+        target_link_libraries(${t} PRIVATE sunset_core)
+        # Development fallback: when there is no assets/ folder beside the exe, scene
+        # files are read straight from the source tree, so edits hot-reload while running.
+        target_compile_definitions(${t} PRIVATE SUNSET_ASSET_DIR="${CMAKE_SOURCE_DIR}/assets")
+    endif()
+    if(MSVC)
+        target_compile_options(${t} PRIVATE /W4 /utf-8 /permissive-)
+    else()
+        target_compile_options(${t} PRIVATE -Wall -Wextra)
+    endif()
+endforeach()
 if(MSVC)
-    target_compile_options(sunset PRIVATE /W4 /utf-8 /permissive-)
     set_property(DIRECTORY ${CMAKE_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT sunset)
-else()
-    target_compile_options(sunset PRIVATE -Wall -Wextra)
 endif()
 
 # ---- packaging: `cmake --build build --config Release --target package`
 install(TARGETS sunset RUNTIME DESTINATION .)
+if(WIN32)
+    install(TARGETS sunset_scr RUNTIME DESTINATION .)
+endif()
 install(DIRECTORY assets/ DESTINATION assets)
 install(FILES README.md DESTINATION .)
 install(DIRECTORY docs/screenshots/ DESTINATION docs/screenshots)

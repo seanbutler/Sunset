@@ -25,11 +25,19 @@ build/Release/sunset            # or: sunset path/to/other.scene
 cmake --build build --config Release --target package
 ```
 
-This produces `build/sunset-<version>-win64.zip`. It contains `sunset.exe`, `assets/`, this README and the screenshots, and is everything a tester needs. SDL3 and the C++ runtime are linked into the exe, so nothing else needs installing. The exe looks for `assets/` beside itself first. A development build has no such folder, so it falls back to the source tree, and edits there still hot-reload.
+This produces `build/sunset-<version>-win64.zip`. It contains `sunset.exe`, `sunset-saver.scr`, `assets/`, this README and the screenshots, and is everything a tester needs. SDL3 and the C++ runtime are linked into the exe, so nothing else needs installing. The exe looks for `assets/` beside itself first. A development build has no such folder, so it falls back to the source tree, and edits there still hot-reload.
 
 Keys: **Left/Right** (or A/D) steer · **Up/Down** (or W/S) cruise speed · **Space** pause · **N** new road · **R** reload · **H** HUD · **F11** fullscreen · **Esc** quit.
 
 Command-line options: `--seed N` gives the same road every run. `--shot out.bmp SECONDS [--steer -1..1]` runs the simulation for that many seconds, saves the frame and exits. The screenshots above were made with `--seed 42 --shot`.
+
+### Windows screensaver
+
+The Windows build also produces `sunset-saver.scr`, the same program run as a screensaver. It drives on autopilot with no HUD, on a new random road each time.
+
+To install it, unzip the package somewhere permanent, right-click `sunset-saver.scr` and choose **Install**. It then appears as "Sunset" in Screen Saver Settings, and its preview box shows the drive live. Keep the `assets/` folder next to the `.scr`: copying only the `.scr` into `C:\Windows\System32` won't work. Moving the mouse, pressing a key or clicking ends it. **Settings…** shows which scene file it reads; edit that file to change the drive.
+
+It supports the standard screensaver switches, which also work on `sunset.exe`: `/s` runs fullscreen, `/p HWND` draws the preview into the given window, and `/c` (or no switch at all, for the `.scr`) shows the settings box. Only the primary monitor shows the drive.
 
 ### Assisted driving
 
